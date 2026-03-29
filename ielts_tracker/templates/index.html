@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS English Clock - 学习打卡</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=15">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+        <div class="spinner"></div>
+        <p>加载中...</p>
+    </div>
+
+    <div class="app-container">
+        <!-- 侧边导航 -->
+        <nav class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">English Clock</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">打卡首页</span>
+                </li>
+                <li class="nav-item" data-page="mistakes">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-label">错题本</span>
+                </li>
+                <li class="nav-item" data-page="statistics">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">学习统计</span>
+                </li>
+                <li class="nav-item" data-page="achievements">
+                    <span class="nav-icon">🏅</span>
+                    <span class="nav-label">成就徽章</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">👤</div>
+                    <div class="user-info">
+                        <span class="username">学习者</span>
+                        <span class="user-level">IELTS 备考中</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 打卡首页 -->
+            <section class="page dashboard-page active" id="dashboard">
+                <header class="page-header">
+                    <h1>今日学习打卡</h1>
+                    <p class="date-display"></p>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- 打卡卡片 -->
+                    <div class="card checkin-card">
+                        <div class="checkin-circle">
+                            <svg class="progress-ring" width="280" height="280">
+                                <circle class="progress-ring-bg" cx="140" cy="140" r="120"/>
+                                <circle class="progress-ring-circle" cx="140" cy="140" r="120"/>
+                            </svg>
+                            <div class="checkin-content">
+                                <div class="checkin-icon" id="checkinIcon">✨</div>
+                                <div class="checkin-text" id="checkinText">今日打卡</div>
+                                <button class="checkin-btn" id="checkinBtn">
+                                    <span class="btn-text">立即打卡</span>
+                                    <span class="btn-subtext">点击完成今日打卡</span>
+                                </button>
+                                <div class="checkin-success" id="checkinSuccess" style="display: none;">
+                                    <span class="success-checkmark">😊</span>
+                                    <span class="success-message">请继续坚持努力</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 连续打卡卡片 -->
+                    <div class="card streak-card">
+                        <div class="card-header">
+                            <span class="card-icon">🔥</span>
+                            <h3>连续打卡</h3>
+                        </div>
+                        <div class="streak-display">
+                            <span class="streak-number" id="streakNumber">0</span>
+                            <span class="streak-label">天</span>
+                        </div>
+                        <div class="streak-history" id="streakHistory"></div>
+                        <p class="streak-tip">坚持就是胜利！继续加油！</p>
+                    </div>
+
+                    <!-- 月度日历卡片 -->
+                    <div class="card calendar-card">
+                        <div class="card-header">
+                            <span class="card-icon">📅</span>
+                            <h3>月度打卡</h3>
+                        </div>
+                        <div class="calendar-header">
+                            <button class="calendar-nav" id="prevMonth">&lt;</button>
+                            <span class="calendar-month" id="calendarMonth"></span>
+                            <button class="calendar-nav" id="nextMonth">&gt;</button>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="calendar-weekday">日</div>
+                            <div class="calendar-weekday">一</div>
+                            <div class="calendar-weekday">二</div>
+                            <div class="calendar-weekday">三</div>
+                            <div class="calendar-weekday">四</div>
+                            <div class="calendar-weekday">五</div>
+                            <div class="calendar-weekday">六</div>
+                        </div>
+                        <div class="calendar-days" id="calendarDays"></div>
+                    </div>
+
+                    <!-- 快速统计卡片 -->
+                    <div class="card stats-summary-card">
+                        <div class="card-header">
+                            <span class="card-icon">📈</span>
+                            <h3>学习概览</h3>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-icon">✅</span>
+                                <span class="stat-value" id="totalCheckins">0</span>
+                                <span class="stat-label">总打卡次数</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">📖</span>
+                                <span class="stat-value" id="wordsLearned">0</span>
+                                <span class="stat-label">学习词汇</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">⏱️</span>
+                                <span class="stat-value" id="studyMinutes">0</span>
+                                <span class="stat-label">学习分钟</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">❌</span>
+                                <span class="stat-value" id="mistakeCount">0</span>
+                                <span class="stat-label">错题数量</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最近成就卡片 -->
+                    <div class="card achievements-preview-card">
+                        <div class="card-header">
+                            <span class="card-icon">🏅</span>
+                            <h3>最近成就</h3>
+                        </div>
+                        <div class="achievements-preview" id="achievementsPreview">
+                            <p class="empty-state">暂无成就，继续努力！</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 错题本页 -->
+            <section class="page mistakes-page" id="mistakes">
+                <header class="page-header">
+                    <h1>错题本</h1>
+                    <p>记录和管理你的错题，定期复习</p>
+                </header>
+
+                <div class="mistakes-container">
+                    <div class="mistakes-header">
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-filter="all">全部</button>
+                            <button class="filter-tab" data-filter="word">单词</button>
+                            <button class="filter-tab" data-filter="reading">阅读</button>
+                        </div>
+                        <button class="add-mistake-btn" id="addMistakeBtn">
+                            <span>➕</span> 添加错题
+                        </button>
+                    </div>
+
+                    <div class="mistakes-list" id="mistakesList">
+                        <div class="empty-state">
+                            <span class="empty-icon">📝</span>
+                            <p>暂无错题记录</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 学习统计页 -->
+            <section class="page statistics-page" id="statistics">
+                <header class="page-header">
+                    <h1>学习统计</h1>
+                    <p>追踪你的学习进度和成长轨迹</p>
+                </header>
+
+                <div class="statistics-container">
+                    <div class="stats-cards-grid">
+                        <div class="stat-card-large">
+                            <div class="stat-card-icon">📅</div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-value" id="statTotalCheckins">0</span>
+                                <span class="stat-card-label">总打卡天数</span>
+                            </div>
+                        </div>
+                        <div class="stat-card-large">
+                            <div class="stat-card-icon">🔥</div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-value" id="statLongestStreak">0</span>
+                                <span class="stat-card-label">最长连续打卡</span>
+                            </div>
+                        </div>
+                        <div class="stat-card-large">
+                            <div class="stat-card-icon">⏱️</div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-value" id="statStudyMinutes">0</span>
+                                <span class="stat-card-label">总学习时长 (分钟)</span>
+                            </div>
+                        </div>
+                        <div class="stat-card-large">
+                            <div class="stat-card-icon">📖</div>
+                            <div class="stat-card-content">
+                                <span class="stat-card-value" id="statWordsLearned">0</span>
+                                <span class="stat-card-label">学习词汇量</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-section">
+                        <h3>打卡日历热力图</h3>
+                        <div class="heatmap-container" id="heatmapContainer"></div>
+                    </div>
+
+                    <div class="chart-section">
+                        <h3>学习效率分析</h3>
+                        <div class="efficiency-chart">
+                            <div class="efficiency-bar">
+                                <div class="efficiency-label">听力</div>
+                                <div class="efficiency-track">
+                                    <div class="efficiency-fill listening-fill" style="width: 0%"></div>
+                                </div>
+                                <div class="efficiency-value" id="listeningProgress">0%</div>
+                            </div>
+                            <div class="efficiency-bar">
+                                <div class="efficiency-label">阅读</div>
+                                <div class="efficiency-track">
+                                    <div class="efficiency-fill reading-fill" style="width: 0%"></div>
+                                </div>
+                                <div class="efficiency-value" id="readingProgress">0%</div>
+                            </div>
+                            <div class="efficiency-bar">
+                                <div class="efficiency-label">写作</div>
+                                <div class="efficiency-track">
+                                    <div class="efficiency-fill writing-fill" style="width: 0%"></div>
+                                </div>
+                                <div class="efficiency-value" id="writingProgress">0%</div>
+                            </div>
+                            <div class="efficiency-bar">
+                                <div class="efficiency-label">口语</div>
+                                <div class="efficiency-track">
+                                    <div class="efficiency-fill speaking-fill" style="width: 0%"></div>
+                                </div>
+                                <div class="efficiency-value" id="speakingProgress">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-actions">
+                        <button id="viewReportBtn" class="action-button primary">📊 查看周报</button>
+                        <button id="exportDataBtn" class="action-button secondary">⬇️ 导出数据</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 成就徽章页 -->
+            <section class="page achievements-page" id="achievements">
+                <header class="page-header">
+                    <h1>成就徽章</h1>
+                    <p>收集成就，见证你的成长之路</p>
+                </header>
+
+                <div class="achievements-container">
+                    <div class="achievements-stats">
+                        <div class="achievement-stat">
+                            <span class="achievement-stat-value" id="unlockedCount">0</span>
+                            <span class="achievement-stat-label">已解锁</span>
+                        </div>
+                        <div class="achievement-stat">
+                            <span class="achievement-stat-value" id="totalCount">8</span>
+                            <span class="achievement-stat-label">总成就</span>
+                        </div>
+                        <div class="achievement-stat">
+                            <span class="achievement-stat-value" id="completionRate">0%</span>
+                            <span class="achievement-stat-label">完成度</span>
+                        </div>
+                    </div>
+
+                    <div class="achievements-grid" id="achievementsGrid">
+                        <!-- 成就卡片将通过 JS 动态生成 -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 打卡成功动画覆盖层 -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h2 class="success-title">打卡成功!</h2>
+            <p class="success-message">继续保持，你正在变得更优秀!</p>
+            <div class="success-streak">
+                <span class="streak-fire">🔥</span>
+                <span class="streak-count">连续 <span id="successStreakCount">0</span> 天</span>
+            </div>
+            <div class="success-achievements" id="successAchievements"></div>
+        </div>
+        <div class="confetti-container" id="confettiContainer"></div>
+    </div>
+
+    <!-- 添加错题模态框 -->
+    <div class="modal" id="addMistakeModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加错题</h3>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addMistakeForm">
+                    <div class="form-group">
+                        <label for="mistakeCategory">题目类型</label>
+                        <select id="mistakeCategory" required>
+                            <option value="word">单词</option>
+                            <option value="reading">阅读</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mistakeWord">
+                            单词
+                            <span class="lookup-hint">输入英文单词后按回车或点击查询，自动填充中文释义、音标和例句</span>
+                        </label>
+                        <div class="word-input-group">
+                            <input type="text" id="mistakeWord" placeholder="输入要查询的单词..." autocomplete="off">
+                            <button type="button" class="lookup-btn" id="lookupWordBtn">查询</button>
+                        </div>
+                        <div class="word-result" id="wordResult" style="display: none;">
+                            <div class="word-pronunciation" id="wordPronunciation"></div>
+                            <div class="word-definition" id="wordDefinition"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="mistakeQuestion">题目/句子</label>
+                        <textarea id="mistakeQuestion" rows="2" placeholder="输入包含该单词的句子或题目..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="mistakeUserAnswer">你的理解/答案</label>
+                        <input type="text" id="mistakeUserAnswer" placeholder="输入你的理解或答案..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mistakeCorrectAnswer">正确释义/答案</label>
+                        <input type="text" id="mistakeCorrectAnswer" placeholder="输入正确释义或答案..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mistakeExplanation">笔记/解析</label>
+                        <textarea id="mistakeExplanation" rows="2" placeholder="输入笔记或解析..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelMistakeBtn">取消</button>
+                <button class="btn btn-primary" id="saveMistakeBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js?v=18"></script>
+</body>
+</html>
