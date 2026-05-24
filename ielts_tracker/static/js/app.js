@@ -2,6 +2,18 @@
  * IELTS English Clock - Main Application JavaScript
  */
 
+// ===== Constants =====
+const ALL_ACHIEVEMENTS = [
+    { id: 'first_checkin', name: '初次打卡', desc: '完成第一次打卡', icon: '🎉' },
+    { id: 'streak_3',      name: '三日连击', desc: '连续打卡 3 天',  icon: '🔥' },
+    { id: 'streak_7',      name: '周坚持者', desc: '连续打卡 7 天',  icon: '⭐' },
+    { id: 'streak_14',     name: '半月冠军', desc: '连续打卡 14 天', icon: '🏆' },
+    { id: 'streak_30',     name: '月度传奇', desc: '连续打卡 30 天', icon: '👑' },
+    { id: 'checkin_10',    name: '十次成就', desc: '累计打卡 10 次', icon: '💪' },
+    { id: 'checkin_50',    name: '五十次里程碑', desc: '累计打卡 50 次', icon: '🌟' },
+    { id: 'checkin_100',   name: '百日学士', desc: '累计打卡 100 次', icon: '🎓' },
+];
+
 // ===== State Management =====
 const AppState = {
     currentPage: 'dashboard',
@@ -197,9 +209,7 @@ function generateHeatmap() {
         }
 
         if (isCheckedIn) {
-            // Random intensity for visual variety
-            const intensity = Math.floor(Math.random() * 3) + 2;
-            dayDiv.classList.add(`level-${intensity}`);
+            dayDiv.classList.add('level-3');
         } else {
             dayDiv.classList.add('level-0');
         }
@@ -297,7 +307,6 @@ function updateDashboardStats() {
 
     if (totalCheckinsEl) {
         totalCheckinsEl.textContent = stats.total_check_ins;
-        // 添加数字变化动画
         totalCheckinsEl.style.transition = 'transform 0.3s ease';
         totalCheckinsEl.style.transform = 'scale(1.1)';
         setTimeout(() => {
@@ -307,12 +316,6 @@ function updateDashboardStats() {
     if (wordsLearnedEl) wordsLearnedEl.textContent = stats.words_learned;
     if (studyMinutesEl) studyMinutesEl.textContent = stats.total_study_minutes;
     if (mistakeCountEl) mistakeCountEl.textContent = AppState.data.mistakes.length;
-
-    // 更新连续打卡天数
-    const streakNumber = document.getElementById('streakNumber');
-    if (streakNumber) {
-        streakNumber.textContent = AppState.data.streak.current;
-    }
 }
 
 function updateStreakHistory() {
@@ -393,18 +396,7 @@ function loadAchievementsPreview() {
         return;
     }
 
-    const allAchievements = [
-        {'id': 'first_checkin', 'name': '初次打卡', 'desc': '完成第一次打卡', 'icon': '🎉'},
-        {'id': 'streak_3', 'name': '三日连击', 'desc': '连续打卡 3 天', 'icon': '🔥'},
-        {'id': 'streak_7', 'name': '周坚持者', 'desc': '连续打卡 7 天', 'icon': '⭐'},
-        {'id': 'streak_14', 'name': '半月冠军', 'desc': '连续打卡 14 天', 'icon': '🏆'},
-        {'id': 'streak_30', 'name': '月度传奇', 'desc': '连续打卡 30 天', 'icon': '👑'},
-        {'id': 'checkin_10', 'name': '十次成就', 'desc': '累计打卡 10 次', 'icon': '💪'},
-        {'id': 'checkin_50', 'name': '五十次里程碑', 'desc': '累计打卡 50 次', 'icon': '🌟'},
-        {'id': 'checkin_100', 'name': '百日学士', 'desc': '累计打卡 100 次', 'icon': '🎓'},
-    ];
-
-    const unlocked = allAchievements.filter(a => unlockedIds.includes(a.id));
+    const unlocked = ALL_ACHIEVEMENTS.filter(a => unlockedIds.includes(a.id));
     const recent = unlocked.slice(-3).reverse();
 
     container.innerHTML = recent.map(a => {
@@ -488,23 +480,26 @@ function setupCalendar() {
 
     if (prevBtn) {
         prevBtn.addEventListener('click', () => {
-            // 切换到上个月
-            AppState.calendar.currentDate.setMonth(AppState.calendar.currentDate.getMonth() - 1);
-            loadCalendar();
+            const now = new Date();
+            const limit = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+            const next = new Date(AppState.calendar.currentDate.getFullYear(), AppState.calendar.currentDate.getMonth() - 1, 1);
+            if (next >= limit) {
+                AppState.calendar.currentDate.setMonth(AppState.calendar.currentDate.getMonth() - 1);
+                loadCalendar();
+            } else {
+                Toast.info('最多只能查看过去 3 个月的记录');
+            }
         });
     }
 
     if (nextBtn) {
         nextBtn.addEventListener('click', () => {
-            // 切换到下个月
-            const threeMonthsAgo = new Date();
-            threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-
-            if (AppState.calendar.currentDate >= threeMonthsAgo) {
+            const now = new Date();
+            const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            const next = new Date(AppState.calendar.currentDate.getFullYear(), AppState.calendar.currentDate.getMonth() + 1, 1);
+            if (next <= thisMonth) {
                 AppState.calendar.currentDate.setMonth(AppState.calendar.currentDate.getMonth() + 1);
                 loadCalendar();
-            } else {
-                alert('最多只能查看过去 3 个月的记录');
             }
         });
     }
@@ -561,21 +556,10 @@ function showSuccessOverlay(result) {
 
     if (streakCount) streakCount.textContent = result.streak;
 
-    const allAchievements = [
-        {'id': 'first_checkin', 'name': '初次打卡', 'desc': '完成第一次打卡', 'icon': '🎉'},
-        {'id': 'streak_3', 'name': '三日连击', 'desc': '连续打卡 3 天', 'icon': '🔥'},
-        {'id': 'streak_7', 'name': '周坚持者', 'desc': '连续打卡 7 天', 'icon': '⭐'},
-        {'id': 'streak_14', 'name': '半月冠军', 'desc': '连续打卡 14 天', 'icon': '🏆'},
-        {'id': 'streak_30', 'name': '月度传奇', 'desc': '连续打卡 30 天', 'icon': '👑'},
-        {'id': 'checkin_10', 'name': '十次成就', 'desc': '累计打卡 10 次', 'icon': '💪'},
-        {'id': 'checkin_50', 'name': '五十次里程碑', 'desc': '累计打卡 50 次', 'icon': '🌟'},
-        {'id': 'checkin_100', 'name': '百日学士', 'desc': '累计打卡 100 次', 'icon': '🎓'},
-    ];
-
     // Show new achievements
     if (result.new_achievements && result.new_achievements.length > 0) {
         achievementsContainer.innerHTML = result.new_achievements.map(a => {
-            const achievement = allAchievements.find(ac => ac.id === a.id);
+            const achievement = ALL_ACHIEVEMENTS.find(ac => ac.id === a.id);
             return '<div class="success-achievement">' +
                 '<span class="success-achievement-icon">' + (achievement ? achievement.icon : '🏆') + '</span>' +
                 '<div class="success-achievement-info">' +
@@ -1060,28 +1044,17 @@ function loadAchievements() {
 
     const unlockedIds = AppState.data.achievements || [];
 
-    const allAchievements = [
-        {'id': 'first_checkin', 'name': '初次打卡', 'desc': '完成第一次打卡', 'icon': '🎉'},
-        {'id': 'streak_3', 'name': '三日连击', 'desc': '连续打卡 3 天', 'icon': '🔥'},
-        {'id': 'streak_7', 'name': '周坚持者', 'desc': '连续打卡 7 天', 'icon': '⭐'},
-        {'id': 'streak_14', 'name': '半月冠军', 'desc': '连续打卡 14 天', 'icon': '🏆'},
-        {'id': 'streak_30', 'name': '月度传奇', 'desc': '连续打卡 30 天', 'icon': '👑'},
-        {'id': 'checkin_10', 'name': '十次成就', 'desc': '累计打卡 10 次', 'icon': '💪'},
-        {'id': 'checkin_50', 'name': '五十次里程碑', 'desc': '累计打卡 50 次', 'icon': '🌟'},
-        {'id': 'checkin_100', 'name': '百日学士', 'desc': '累计打卡 100 次', 'icon': '🎓'},
-    ];
-
     // Update stats
     const unlockedCountEl = document.getElementById('unlockedCount');
     const totalCountEl = document.getElementById('totalCount');
     const completionRateEl = document.getElementById('completionRate');
 
     if (unlockedCountEl) unlockedCountEl.textContent = unlockedIds.length;
-    if (totalCountEl) totalCountEl.textContent = allAchievements.length;
+    if (totalCountEl) totalCountEl.textContent = ALL_ACHIEVEMENTS.length;
     if (completionRateEl) completionRateEl.textContent =
-        Math.round((unlockedIds.length / allAchievements.length) * 100) + '%';
+        Math.round((unlockedIds.length / ALL_ACHIEVEMENTS.length) * 100) + '%';
 
-    container.innerHTML = allAchievements.map(a => {
+    container.innerHTML = ALL_ACHIEVEMENTS.map(a => {
         const unlocked = unlockedIds.includes(a.id);
         return '<div class="achievement-card ' + (unlocked ? 'unlocked' : 'locked') + '">' +
             '<div class="achievement-card-icon">' + a.icon + '</div>' +
@@ -1105,6 +1078,14 @@ async function initApp() {
         setupMistakes();
         setupCalendar();
 
+        // Click outside success overlay to dismiss
+        const overlay = document.getElementById('successOverlay');
+        if (overlay) {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        }
+
         // Load initial page
         loadDashboard();
 
@@ -1113,8 +1094,6 @@ async function initApp() {
         if (dateDisplay) {
             dateDisplay.textContent = formatDate();
         }
-
-        console.log('IELTS English Clock initialized successfully!');
     } catch (error) {
         console.error('Failed to initialize app:', error);
         Toast.error('应用初始化失败，请刷新页面重试');

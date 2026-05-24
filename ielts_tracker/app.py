@@ -14,6 +14,64 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
+ACHIEVEMENTS = [
+    {'id': 'first_checkin', 'name': '初次打卡', 'desc': '完成第一次打卡', 'icon': '🎉',
+     'condition': lambda d: d['stats']['total_check_ins'] >= 1},
+    {'id': 'streak_3', 'name': '三日连击', 'desc': '连续打卡 3 天', 'icon': '🔥',
+     'condition': lambda d: d['streak']['current'] >= 3},
+    {'id': 'streak_7', 'name': '周坚持者', 'desc': '连续打卡 7 天', 'icon': '⭐',
+     'condition': lambda d: d['streak']['current'] >= 7},
+    {'id': 'streak_14', 'name': '半月冠军', 'desc': '连续打卡 14 天', 'icon': '🏆',
+     'condition': lambda d: d['streak']['current'] >= 14},
+    {'id': 'streak_30', 'name': '月度传奇', 'desc': '连续打卡 30 天', 'icon': '👑',
+     'condition': lambda d: d['streak']['current'] >= 30},
+    {'id': 'checkin_10', 'name': '十次成就', 'desc': '累计打卡 10 次', 'icon': '💪',
+     'condition': lambda d: d['stats']['total_check_ins'] >= 10},
+    {'id': 'checkin_50', 'name': '五十次里程碑', 'desc': '累计打卡 50 次', 'icon': '🌟',
+     'condition': lambda d: d['stats']['total_check_ins'] >= 50},
+    {'id': 'checkin_100', 'name': '百日学士', 'desc': '累计打卡 100 次', 'icon': '🎓',
+     'condition': lambda d: d['stats']['total_check_ins'] >= 100},
+]
+
+LOCAL_DICT = {
+    'hello': {'phonetic': '/həˈloʊ/', 'definition': 'int. 你好；喂；打招呼'},
+    'world': {'phonetic': '/wɜːrld/', 'definition': 'n. 世界；地球'},
+    'example': {'phonetic': '/ɪɡˈzæmpəl/', 'definition': 'n. 例子；榜样'},
+    'ielts': {'phonetic': '/ˈaɪ.ɛlts/', 'definition': 'n. 雅思（国际英语水平测试系统）'},
+    'study': {'phonetic': '/ˈstʌdi/', 'definition': 'v. 学习；研究'},
+    'english': {'phonetic': '/ˈɪŋɡlɪʃ/', 'definition': 'n. 英语；英国人'},
+    'learning': {'phonetic': '/ˈlɜːrnɪŋ/', 'definition': 'n. 学习；学问'},
+    'vocabulary': {'phonetic': '/voʊˈkæbjəleri/', 'definition': 'n. 词汇；词汇量'},
+    'grammar': {'phonetic': '/ˈɡræmər/', 'definition': 'n. 语法；语法书'},
+    'reading': {'phonetic': '/ˈriːdɪŋ/', 'definition': 'n. 阅读；读物'},
+    'writing': {'phonetic': '/ˈraɪtɪŋ/', 'definition': 'n. 写作；书写'},
+    'listening': {'phonetic': '/ˈlɪsnɪŋ/', 'definition': 'n. 听；倾听'},
+    'speaking': {'phonetic': '/ˈspiːkɪŋ/', 'definition': 'v. 说话；演讲'},
+    'language': {'phonetic': '/ˈlæŋɡwɪdʒ/', 'definition': 'n. 语言；术语'},
+    'word': {'phonetic': '/wɜːrd/', 'definition': 'n. 单词；话语'},
+    'sentence': {'phonetic': '/ˈsentəns/', 'definition': 'n. 句子；判决'},
+    'meaning': {'phonetic': '/ˈmiːnɪŋ/', 'definition': 'n. 意义；含义'},
+    'pronunciation': {'phonetic': '/prəˌnʌnsiˈeɪʃən/', 'definition': 'n. 发音；读法'},
+    'definition': {'phonetic': '/ˌdefɪˈnɪʃən/', 'definition': 'n. 定义；释义'},
+    'translate': {'phonetic': '/trænzˈleɪt/', 'definition': 'v. 翻译；转化'},
+    'understand': {'phonetic': '/ˌʌndərˈstænd/', 'definition': 'v. 理解；懂'},
+    'knowledge': {'phonetic': '/ˈnɒlɪdʒ/', 'definition': 'n. 知识；学问'},
+    'practice': {'phonetic': '/ˈpræktɪs/', 'definition': 'n. 练习；实践'},
+    'improve': {'phonetic': '/ɪmˈpruːv/', 'definition': 'v. 改善；增进'},
+    'skill': {'phonetic': '/skɪl/', 'definition': 'n. 技能；技巧'},
+    'test': {'phonetic': '/test/', 'definition': 'n. 测试；试验'},
+    'exam': {'phonetic': '/ɪɡˈzæm/', 'definition': 'n. 考试；测验'},
+    'question': {'phonetic': '/ˈkwestʃən/', 'definition': 'n. 问题；疑问'},
+    'answer': {'phonetic': '/ˈænsər/', 'definition': 'n. 答案；回答'},
+    'correct': {'phonetic': '/kəˈrekt/', 'definition': 'adj. 正确的；恰当的'},
+    'mistake': {'phonetic': '/mɪˈsteɪk/', 'definition': 'n. 错误；误会'},
+    'error': {'phonetic': '/ˈerər/', 'definition': 'n. 错误；差错'},
+    'daily': {'phonetic': '/ˈdeɪli/', 'definition': 'adj. 每日的；日常的'},
+    'check': {'phonetic': '/tʃek/', 'definition': 'v. 检查；核对'},
+    'in': {'phonetic': '/ɪn/', 'definition': 'prep. 在...里面；在...时期内'},
+    'book': {'phonetic': '/bʊk/', 'definition': 'n. 书；书籍；本子'},
+}
+
 # Data file path
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'static', 'data')
 DATA_FILE = os.path.join(DATA_DIR, 'study_data.json')
@@ -105,7 +163,7 @@ def validate_mistake_data(mistake):
     return True, ""
 
 def calculate_streak(check_in_history):
-    """Calculate current and longest streak"""
+    """Calculate current and longest streak, allowing single-day gaps."""
     if not check_in_history:
         return 0, 0
 
@@ -117,12 +175,8 @@ def calculate_streak(check_in_history):
 
     for date in reversed(dates):
         if date == expected_date or date == expected_date - timedelta(days=1):
-            if date == expected_date:
-                current_streak += 1
-                expected_date = date - timedelta(days=1)
-            elif date == expected_date - timedelta(days=1):
-                current_streak += 1
-                expected_date = date
+            current_streak += 1
+            expected_date = date - timedelta(days=1)
         else:
             break
 
@@ -130,7 +184,8 @@ def calculate_streak(check_in_history):
     temp_streak = 1
 
     for i in range(1, len(dates)):
-        if dates[i] - dates[i-1] == timedelta(days=1):
+        diff = (dates[i] - dates[i-1]).days
+        if diff <= 2:
             temp_streak += 1
             longest_streak = max(longest_streak, temp_streak)
         else:
@@ -197,21 +252,8 @@ def check_achievements(data):
     """Check and unlock new achievements"""
     new_achievements = []
     achievements = data['achievements']
-    stats = data['stats']
-    streak = data['streak']['current']
 
-    achievement_list = [
-        {'id': 'first_checkin', 'name': '初次打卡', 'desc': '完成第一次打卡', 'condition': lambda d: d['stats']['total_check_ins'] >= 1},
-        {'id': 'streak_3', 'name': '三日连击', 'desc': '连续打卡 3 天', 'condition': lambda d: d['streak']['current'] >= 3},
-        {'id': 'streak_7', 'name': '周坚持者', 'desc': '连续打卡 7 天', 'condition': lambda d: d['streak']['current'] >= 7},
-        {'id': 'streak_14', 'name': '半月冠军', 'desc': '连续打卡 14 天', 'condition': lambda d: d['streak']['current'] >= 14},
-        {'id': 'streak_30', 'name': '月度传奇', 'desc': '连续打卡 30 天', 'condition': lambda d: d['streak']['current'] >= 30},
-        {'id': 'checkin_10', 'name': '十次成就', 'desc': '累计打卡 10 次', 'condition': lambda d: d['stats']['total_check_ins'] >= 10},
-        {'id': 'checkin_50', 'name': '五十次里程碑', 'desc': '累计打卡 50 次', 'condition': lambda d: d['stats']['total_check_ins'] >= 50},
-        {'id': 'checkin_100', 'name': '百日学士', 'desc': '累计打卡 100 次', 'condition': lambda d: d['stats']['total_check_ins'] >= 100},
-    ]
-
-    for achievement in achievement_list:
+    for achievement in ACHIEVEMENTS:
         if achievement['id'] not in achievements and achievement['condition'](data):
             achievements.append(achievement['id'])
             new_achievements.append({
@@ -333,20 +375,11 @@ def get_achievements():
     """Get all achievements"""
     try:
         data = load_data()
-
-        all_achievements = [
-            {'id': 'first_checkin', 'name': '初次打卡', 'desc': '完成第一次打卡', 'icon': '🎉'},
-            {'id': 'streak_3', 'name': '三日连击', 'desc': '连续打卡 3 天', 'icon': '🔥'},
-            {'id': 'streak_7', 'name': '周坚持者', 'desc': '连续打卡 7 天', 'icon': '⭐'},
-            {'id': 'streak_14', 'name': '半月冠军', 'desc': '连续打卡 14 天', 'icon': '🏆'},
-            {'id': 'streak_30', 'name': '月度传奇', 'desc': '连续打卡 30 天', 'icon': '👑'},
-            {'id': 'checkin_10', 'name': '十次成就', 'desc': '累计打卡 10 次', 'icon': '💪'},
-            {'id': 'checkin_50', 'name': '五十次里程碑', 'desc': '累计打卡 50 次', 'icon': '🌟'},
-            {'id': 'checkin_100', 'name': '百日学士', 'desc': '累计打卡 100 次', 'icon': '🎓'},
-        ]
-
         unlocked = data['achievements']
-
+        all_achievements = [
+            {k: v for k, v in a.items() if k != 'condition'}
+            for a in ACHIEVEMENTS
+        ]
         return jsonify({
             'unlocked': [{'id': a, 'unlocked': True} for a in unlocked],
             'all': all_achievements
@@ -365,54 +398,13 @@ def lookup_word():
         if not word or len(word) > 100:
             return jsonify({'success': False, 'error': '请输入有效的单词'}), 400
 
-        # Local fallback dictionary for common IELTS words
-        local_dict = {
-            'hello': {'phonetic': '/həˈloʊ/', 'definition': 'int. 你好；喂；打招呼'},
-            'world': {'phonetic': '/wɜːrld/', 'definition': 'n. 世界；地球'},
-            'example': {'phonetic': '/ɪɡˈzæmpəl/', 'definition': 'n. 例子；榜样'},
-            'ielts': {'phonetic': '/ˈaɪ.ɛlts/', 'definition': 'n. 雅思（国际英语水平测试系统）'},
-            'study': {'phonetic': '/ˈstʌdi/', 'definition': 'v. 学习；研究'},
-            'english': {'phonetic': '/ˈɪŋɡlɪʃ/', 'definition': 'n. 英语；英国人'},
-            'learning': {'phonetic': '/ˈlɜːrnɪŋ/', 'definition': 'n. 学习；学问'},
-            'vocabulary': {'phonetic': '/voʊˈkæbjəleri/', 'definition': 'n. 词汇；词汇量'},
-            'grammar': {'phonetic': '/ˈɡræmər/', 'definition': 'n. 语法；语法书'},
-            'reading': {'phonetic': '/ˈriːdɪŋ/', 'definition': 'n. 阅读；读物'},
-            'writing': {'phonetic': '/ˈraɪtɪŋ/', 'definition': 'n. 写作；书写'},
-            'listening': {'phonetic': '/ˈlɪsnɪŋ/', 'definition': 'n. 听；倾听'},
-            'speaking': {'phonetic': '/ˈspiːkɪŋ/', 'definition': 'v. 说话；演讲'},
-            'language': {'phonetic': '/ˈlæŋɡwɪdʒ/', 'definition': 'n. 语言；术语'},
-            'word': {'phonetic': '/wɜːrd/', 'definition': 'n. 单词；话语'},
-            'sentence': {'phonetic': '/ˈsentəns/', 'definition': 'n. 句子；判决'},
-            'meaning': {'phonetic': '/ˈmiːnɪŋ/', 'definition': 'n. 意义；含义'},
-            'pronunciation': {'phonetic': '/prəˌnʌnsiˈeɪʃən/', 'definition': 'n. 发音；读法'},
-            'definition': {'phonetic': '/ˌdefɪˈnɪʃən/', 'definition': 'n. 定义；释义'},
-            'translate': {'phonetic': '/trænzˈleɪt/', 'definition': 'v. 翻译；转化'},
-            'understand': {'phonetic': '/ˌʌndərˈstænd/', 'definition': 'v. 理解；懂'},
-            'knowledge': {'phonetic': '/ˈnɒlɪdʒ/', 'definition': 'n. 知识；学问'},
-            'practice': {'phonetic': '/ˈpræktɪs/', 'definition': 'n. 练习；实践'},
-            'improve': {'phonetic': '/ɪmˈpruːv/', 'definition': 'v. 改善；增进'},
-            'skill': {'phonetic': '/skɪl/', 'definition': 'n. 技能；技巧'},
-            'test': {'phonetic': '/test/', 'definition': 'n. 测试；试验'},
-            'exam': {'phonetic': '/ɪɡˈzæm/', 'definition': 'n. 考试；测验'},
-            'question': {'phonetic': '/ˈkwestʃən/', 'definition': 'n. 问题；疑问'},
-            'answer': {'phonetic': '/ˈænsər/', 'definition': 'n. 答案；回答'},
-            'correct': {'phonetic': '/kəˈrekt/', 'definition': 'adj. 正确的；恰当的'},
-            'mistake': {'phonetic': '/mɪˈsteɪk/', 'definition': 'n. 错误；误会'},
-            'error': {'phonetic': '/ˈerər/', 'definition': 'n. 错误；差错'},
-            'daily': {'phonetic': '/ˈdeɪli/', 'definition': 'adj. 每日的；日常的'},
-            'check': {'phonetic': '/tʃek/', 'definition': 'v. 检查；核对'},
-            'in': {'phonetic': '/ɪn/', 'definition': 'prep. 在...里面；在...时期内'},
-            'book': {'phonetic': '/bʊk/', 'definition': 'n. 书；书籍；本子'},
-        }
-
         # Check local dictionary first for instant lookup
         word_lower = word.lower()
-        if word_lower in local_dict:
-            entry = local_dict[word_lower]
+        if word_lower in LOCAL_DICT:
+            entry = LOCAL_DICT[word_lower]
             examples = [
-                {'en': f'Hello, everyone!', 'zh': '大家好！'},
-                {'en': f'This is a {word}.', 'zh': f'这是一个{entry["definition"].split("；")[0]}'}
-            ] if word_lower in ['hello'] else []
+                {'en': 'Hello, everyone!', 'zh': '大家好！'},
+            ] if word_lower == 'hello' else []
 
             return jsonify({
                 'success': True,
@@ -477,8 +469,8 @@ def lookup_word():
             return jsonify({'success': False, 'error': '查询超时，请重试'}), 504
         except requests.exceptions.RequestException as e:
             app.logger.error(f"Dictionary API error: {e}")
-            if word_lower in local_dict:
-                entry = local_dict[word_lower]
+            if word_lower in LOCAL_DICT:
+                entry = LOCAL_DICT[word_lower]
                 return jsonify({
                     'success': True,
                     'source': 'local (offline)',
